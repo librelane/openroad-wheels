@@ -1,0 +1,13 @@
+diff --git a/MODULE.bazel b/MODULE.bazel
+index 19f7c8666c..3e1721af04 100644
+--- a/MODULE.bazel
++++ b/MODULE.bazel
+@@ -214,7 +214,7 @@ bazel_dep(name = "sv-lang", version = "10.0.1-20260316-f04e8156")
+ archive_override(
+     module_name = "sv-lang",
+     url = "https://github.com/MikePopoloski/slang/archive/f04e81565793c768b747a8fd058f3e7aeceee1b5.tar.gz",
+-    integrity = "sha256-Pj8AVITB12EZCg7lD3wYZpuHgcexydYPQsOUh77CWqg=",
++    integrity = "sha256-7SEVSm6uJ56ZBFyPoKeuLh6cpXLTl17x8iqBGomouLA=",
+     patches = ["//bazel/slang-compat:overlay.patch"],
+     patch_strip = 1,
+ )
