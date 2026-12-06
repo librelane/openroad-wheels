@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Mohamed Gaber
 # SPDX-License-Identifier: BSD-3-Clause
 import gzip
-import os
 import re
 import shutil
 import subprocess
@@ -38,29 +37,10 @@ def build(git_repo):
     git_repo = Path(git_repo)
 
     # 1. Get Version
-    describe = subprocess.check_output(
-        ["git", "describe", "--long"],
-        encoding="utf8",
-        stderr=subprocess.PIPE,
-        cwd=git_repo,
-    ).strip()
-
-    tag, commit_count, _ = describe.rsplit("-", maxsplit=2)
-
-    wheel_ver = f"{tag}"
-    if int(commit_count) > 0:
-        wheel_ver += (
-            f".{commit_count}"  # not .post because we want .post for our own purposes
-        )
-    if "Q" in wheel_ver:
-        wheel_ver = wheel_ver.replace("Q", ".")
-
     with open(__repo_root__ / "openroad_version.yml", encoding="utf8") as f:
         repo_info = yaml.safe_load(f)
 
-    post = repo_info["post"]
-    if post > 0:
-        wheel_ver += f".post{post}"
+    wheel_ver = repo_info["tag"].removeprefix("v")
 
     def is_canonical(version):
         return (
@@ -78,10 +58,6 @@ def build(git_repo):
     platform = get_platform_tag()
 
     print(f"Building {wheel_ver} for {platform}...", file=sys.stderr)
-
-    if github_output := os.getenv("GITHUB_OUTPUT"):
-        with open(github_output, "a", encoding="utf8") as f:
-            print(f"version={wheel_ver}", file=f)
 
     # 2. Reset state and apply patches
     subprocess.check_call(

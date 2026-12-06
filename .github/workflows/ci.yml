@@ -14,7 +14,7 @@ concurrency:
 jobs:
   build_wheels:
     outputs:
-      version: ${{ steps.build.outputs.version }}
+      tag: ${{ steps.metadata.outputs.tag }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,24 +44,22 @@ jobs:
             disk-cache: true
             repository-cache: true 
       - uses: actions/checkout@v7
-      - id: get_openroad_rev
-        name: Get OpenROAD revision
+      - id: metadata
+        name: Get OpenROAD revision and version
         run: |
+          echo "tag=$(perl -ne 'print /tag: (.+)/' ./openroad_version.yml)" >> $GITHUB_OUTPUT
           echo "rev=$(perl -ne 'print /rev: (.+)/' ./openroad_version.yml)" >> $GITHUB_OUTPUT
       - name: Download OpenROAD Repo
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
-          repository: The-OpenROAD-Project/OpenROAD
+          repository: librelane/OpenROAD
           submodules: recursive
-          ref: ${{ steps.get_openroad_rev.outputs.rev }}
+          ref: ${{ steps.metadata.outputs.rev }}
           path: openroad-repo
       - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
-      - name: "TEMP: check file that supposedly already exists"
-        run: |
-          find $PWD/openroad-repo/bazel
       - name: Dependencies
         run: |
           make venv
@@ -98,7 +96,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           # should just fail if version already exists
-          TAG: '${{ needs.build_wheels.outputs.version }}'
+          TAG: '${{ needs.build_wheels.outputs.tag }}'
         run: |
           gh release create "v$TAG" dist/*.whl \
             --prerelease \

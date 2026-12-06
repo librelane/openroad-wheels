@@ -10,6 +10,10 @@ def test_importable():
         assert importlib.util.find_spec(importable) is not None, (
             f"was not able to find {importable}"
         )
+        try:
+            importlib.import_module(importable)
+        except ImportError:
+            pytest.fail(f"Failed to import {importable}")
 
 
 def test_bin_solo():
